@@ -24,6 +24,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
+	"github.com/testcontainers/testcontainers-go/modules/postgres"
 
 	"github.com/MaxAlexVI/AgroTechno---Project/backend/internal/db"
 	"github.com/MaxAlexVI/AgroTechno---Project/backend/internal/handler"
@@ -33,8 +34,8 @@ import (
 	"github.com/MaxAlexVI/AgroTechno---Project/backend/migrations"
 )
 
-// Интеграционные тесты раздела 11 ТЗ. Без TEST_DATABASE_URL пропускаются:
-// набор гоняется против отдельной базы, созданной на этом сервере.
+// Интеграционные тесты раздела 11 ТЗ. По умолчанию поднимается PostgreSQL в контейнере.
+// TEST_DATABASE_URL, если задан, заменяет контейнер: учётка должна уметь создавать базы.
 func TestAPIIntegration(t *testing.T) {
 	env := setupIntegration(t)
 	t.Run("lifecycle", func(t *testing.T) { env.testLifecycle(t) })
@@ -109,7 +110,7 @@ func setupIntegration(t *testing.T) *apiEnv {
 	t.Helper()
 	raw := strings.TrimSpace(os.Getenv("TEST_DATABASE_URL"))
 	if raw == "" {
-		t.Skip("TEST_DATABASE_URL не задан")
+		raw = startPostgresContainer(t)
 	}
 	ctx := context.Background()
 	dsn, drop, err := provisionDatabase(ctx, raw)
@@ -1128,6 +1129,27 @@ func migrateDown(pool *pgxpool.Pool) error {
 		return fmt.Errorf("закрытие соединения миграций: %w", dbErr)
 	}
 	return nil
+}
+
+func startPostgresContainer(t *testing.T) string {
+	t.Helper()
+	ctx := context.Background()
+	container, err := postgres.Run(ctx, "postgres:17-alpine",
+		postgres.BasicWaitStrategies(),
+	)
+	if err != nil {
+		t.Fatalf("запуск PostgreSQL: %v", err)
+	}
+	t.Cleanup(func() {
+		if err := container.Terminate(context.Background()); err != nil {
+			t.Logf("остановка PostgreSQL: %v", err)
+		}
+	})
+	dsn, err := container.ConnectionString(ctx, "sslmode=disable")
+	if err != nil {
+		t.Fatalf("строка подключения тестовой БД: %v", err)
+	}
+	return dsn
 }
 
 func provisionDatabase(ctx context.Context, dsn string) (string, func(), error) {

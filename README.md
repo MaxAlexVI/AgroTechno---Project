@@ -78,7 +78,7 @@ nginx/                 # reverse proxy, раздача статики, HTTPS
 | `POSTGRES_USER` | Пользователь PostgreSQL |
 | `POSTGRES_PASSWORD` | Пароль PostgreSQL |
 | `DATABASE_URL` | Строка подключения бэкенда к БД |
-| `APP_PORT` | Порт Go-бэкенда внутри Docker-сети (по умолчанию `8080`) |
+| `APP_PORT` | Порт Go-бэкенда внутри Docker-сети; Nginx проксирует `/api` на этот порт (по умолчанию `8080`) |
 | `APP_TIMEZONE` | Часовой пояс для просрочки и сводки (по умолчанию `Europe/Moscow`) |
 | `COOKIE_SECURE` | Флаг `Secure` для cookie сессии (`true` на стенде, `false` локально) |
 | `SESSION_TTL_HOURS` | Время жизни сессии в часах (по умолчанию `12`) |

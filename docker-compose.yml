@@ -41,11 +41,14 @@ services:
     build:
       context: ./frontend
     restart: unless-stopped
+    environment:
+      APP_PORT: ${APP_PORT:-8080}
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - ./nginx/${NGINX_CONF:-nginx.conf}:/etc/nginx/conf.d/default.conf:ro
+      # Файл монтируется как шаблон: entrypoint Nginx подставляет APP_PORT.
+      - ./nginx/${NGINX_CONF:-nginx.conf}:/etc/nginx/templates/default.conf.template:ro
       - ./certs:/etc/nginx/certs:ro
     depends_on:
       backend:
