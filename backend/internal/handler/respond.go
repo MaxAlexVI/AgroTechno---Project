@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -65,6 +66,26 @@ func MethodNotAllowed(w http.ResponseWriter, _ *http.Request) {
 
 func decodeJSON(r *http.Request, dst any) error {
 	dec := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(dst); err != nil {
+		return models.InvalidJSON()
+	}
+	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
+		return models.InvalidJSON()
+	}
+	return nil
+}
+
+// decodeJSONOptional принимает пустое тело. Непустой JSON проверяется так же, как decodeJSON.
+func decodeJSONOptional(r *http.Request, dst any) error {
+	data, err := io.ReadAll(http.MaxBytesReader(nil, r.Body, 1<<20))
+	if err != nil {
+		return models.InvalidJSON()
+	}
+	if len(bytes.TrimSpace(data)) == 0 {
+		return nil
+	}
+	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(dst); err != nil {
 		return models.InvalidJSON()

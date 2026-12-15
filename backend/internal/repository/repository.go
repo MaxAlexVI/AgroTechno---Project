@@ -7,13 +7,31 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/MaxAlexVI/AgroTechno---Project/backend/internal/db"
 	"github.com/MaxAlexVI/AgroTechno---Project/backend/internal/models"
 )
 
 // ErrNotFound — запись отсутствует. Сервис превращает её в ответ API.
 var ErrNotFound = errors.New("not found")
+
+// ErrAssigneeTaken — пара task_id + employee_id уже есть (в том числе снятое назначение).
+var ErrAssigneeTaken = errors.New("assignee taken")
+
+// ErrBadReference — участок или тип работы отсутствует.
+var ErrBadReference = errors.New("bad reference")
+
+// ErrStateRejected — условный UPDATE не затронул строку.
+var ErrStateRejected = errors.New("state rejected")
+
+// Querier — пул соединений или транзакция.
+type Querier interface {
+	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
+}
 
 // Store выполняет параметризованные SQL-запросы.
 type Store struct {
@@ -22,6 +40,16 @@ type Store struct {
 
 func New(pool *pgxpool.Pool) *Store {
 	return &Store{pool: pool}
+}
+
+// Pool выполняет чтение вне транзакции изменения задачи.
+func (s *Store) Pool() Querier { return s.pool }
+
+// InTx выполняет fn в одной транзакции. Ошибка откатывает все изменения.
+func (s *Store) InTx(ctx context.Context, fn func(Querier) error) error {
+	return db.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
+		return fn(tx)
+	})
 }
 
 func (s *Store) FindEmployeeByLogin(ctx context.Context, login string) (models.Employee, error) {

@@ -64,6 +64,7 @@ func run(log *slog.Logger) error {
 			handler.NewHealthHandler(service.NewHealthService(pool), log),
 			handler.NewAuthHandler(authSvc, cfg.CookieSecure, log),
 			handler.NewReferenceHandler(service.NewReferenceService(store), log),
+			handler.NewTaskHandler(service.NewTaskService(store, service.SystemClock{}, cfg.Location), log),
 		),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,

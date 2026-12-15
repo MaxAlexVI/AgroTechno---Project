@@ -19,7 +19,7 @@ import (
 func TestRouterAuthAndErrors(t *testing.T) {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	authH := handler.NewAuthHandler(okAuth{}, true, log)
-	h := newRouter(log, okResolver{}, handler.NewHealthHandler(okHealth{}, log), authH, handler.NewReferenceHandler(okRefs{}, log))
+	h := newRouter(log, okResolver{}, handler.NewHealthHandler(okHealth{}, log), authH, handler.NewReferenceHandler(okRefs{}, log), handler.NewTaskHandler(okTasks{}, log))
 
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/health", nil))
@@ -94,6 +94,7 @@ func TestHealthFailure(t *testing.T) {
 		handler.NewHealthHandler(failHealth{}, log),
 		handler.NewAuthHandler(okAuth{}, false, log),
 		handler.NewReferenceHandler(okRefs{}, log),
+		handler.NewTaskHandler(okTasks{}, log),
 	)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/health", nil))
@@ -160,6 +161,98 @@ func (okResolver) Resolve(_ context.Context, id string) (models.Principal, error
 }
 
 type okRefs struct{}
+
+type okTasks struct{}
+
+func (okTasks) List(context.Context, models.Principal, models.TaskListParams) (models.TaskList, error) {
+	return models.TaskList{Items: []models.TaskListItem{{
+		ID: 1, Title: "Вспашка", Status: models.TaskNotStarted, Kind: models.KindIndividual,
+		Progress: models.Progress{Total: 1},
+	}}}, nil
+}
+
+func (okTasks) Get(context.Context, models.Principal, int) (models.TaskDetail, error) {
+	return models.TaskDetail{}, nil
+}
+
+func (okTasks) Create(context.Context, models.Principal, models.TaskInput) (models.TaskDetail, error) {
+	return models.TaskDetail{ID: 1}, nil
+}
+
+func (okTasks) Update(context.Context, models.Principal, int, models.TaskInput) (models.TaskDetail, error) {
+	return models.TaskDetail{}, nil
+}
+
+func (okTasks) Approve(context.Context, models.Principal, int) (models.TaskDetail, error) {
+	return models.TaskDetail{}, nil
+}
+
+func (okTasks) Cancel(context.Context, models.Principal, int, *string) (models.TaskDetail, error) {
+	return models.TaskDetail{}, nil
+}
+
+func (okTasks) Start(context.Context, models.Principal, int) (models.TaskDetail, error) {
+	return models.TaskDetail{}, nil
+}
+
+func (okTasks) Complete(context.Context, models.Principal, int, *string) (models.TaskDetail, error) {
+	return models.TaskDetail{}, nil
+}
+
+func (okTasks) Summary(context.Context, models.Principal, string, string) (models.Summary, error) {
+	return models.Summary{}, nil
+}
+
+func TestRouterTaskAccess(t *testing.T) {
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	h := newRouter(
+		log,
+		okResolver{},
+		handler.NewHealthHandler(okHealth{}, log),
+		handler.NewAuthHandler(okAuth{}, false, log),
+		handler.NewReferenceHandler(okRefs{}, log),
+		handler.NewTaskHandler(okTasks{}, log),
+	)
+
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/tasks", nil))
+	assertCode(t, rec, http.StatusUnauthorized, models.CodeUnauthorized)
+
+	workerList := httptest.NewRequest(http.MethodGet, "/api/tasks", nil)
+	workerList.AddCookie(&http.Cookie{Name: models.SessionCookieName, Value: "worker-session"})
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, workerList)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"items"`) {
+		t.Fatal(rec.Code, rec.Body.String())
+	}
+
+	workerCreate := httptest.NewRequest(http.MethodPost, "/api/tasks", bytes.NewBufferString(`{}`))
+	workerCreate.AddCookie(&http.Cookie{Name: models.SessionCookieName, Value: "worker-session"})
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, workerCreate)
+	assertCode(t, rec, http.StatusForbidden, models.CodeCSRFInvalid)
+
+	workerCreate = httptest.NewRequest(http.MethodPost, "/api/tasks", bytes.NewBufferString(`{}`))
+	workerCreate.AddCookie(&http.Cookie{Name: models.SessionCookieName, Value: "worker-session"})
+	workerCreate.Header.Set(models.CSRFHeader, "csrf-token")
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, workerCreate)
+	assertCode(t, rec, http.StatusForbidden, models.CodeForbidden)
+
+	workerSummary := httptest.NewRequest(http.MethodGet, "/api/summary", nil)
+	workerSummary.AddCookie(&http.Cookie{Name: models.SessionCookieName, Value: "worker-session"})
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, workerSummary)
+	assertCode(t, rec, http.StatusForbidden, models.CodeForbidden)
+
+	managerSummary := httptest.NewRequest(http.MethodGet, "/api/summary", nil)
+	managerSummary.AddCookie(&http.Cookie{Name: models.SessionCookieName, Value: "session"})
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, managerSummary)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"by_status"`) {
+		t.Fatal(rec.Code, rec.Body.String())
+	}
+}
 
 func (okRefs) List(_ context.Context, role string) (models.ReferenceList, error) {
 	list := models.ReferenceList{
