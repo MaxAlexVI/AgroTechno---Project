@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", "PT Sans", "Noto Sans", sans-serif;
+  --color-ink: #1c2416;
+  --color-field: #2f5d34;
+  --color-field-deep: #1e3d22;
+  --color-paper: #f4f1ea;
+  --color-card: #fffdf8;
+  --color-line: #e3dccf;
+  --color-muted: #5e6758;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+button,
+input {
+  font: inherit;
+}
