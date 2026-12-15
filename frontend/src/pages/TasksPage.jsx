@@ -476,7 +476,11 @@ function TaskCard({ task, isManager }) {
         task.is_overdue ? 'border-rose-300 bg-rose-50' : 'border-line',
       ].join(' ')}
     >
-      <h3 className="break-words text-base font-semibold">{task.title}</h3>
+      <h3 className="break-words text-base font-semibold">
+        <Link to={`/tasks/${task.id}`} className="hover:text-field-deep hover:underline">
+          {task.title}
+        </Link>
+      </h3>
       <div className="mt-2 flex flex-wrap gap-1.5">
         <StatusBadge code={task.status} />
         {task.is_overdue && <OverdueBadge />}
@@ -548,7 +552,11 @@ function TaskTable({ items, isManager }) {
         <tbody>
           {items.map((task) => (
             <tr key={task.id} className={task.is_overdue ? 'bg-rose-50' : 'bg-card'}>
-              <td className="border-t border-line px-3 py-3 align-top font-medium break-words">{task.title}</td>
+              <td className="border-t border-line px-3 py-3 align-top font-medium break-words">
+                <Link to={`/tasks/${task.id}`} className="hover:text-field-deep hover:underline">
+                  {task.title}
+                </Link>
+              </td>
               <td className="border-t border-line px-3 py-3 align-top break-words">{task.plot?.name ?? '—'}</td>
               <td className="border-t border-line px-3 py-3 align-top break-words">{task.work_type?.name ?? '—'}</td>
               <td className="border-t border-line px-3 py-3 align-top">

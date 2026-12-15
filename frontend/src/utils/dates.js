@@ -11,3 +11,27 @@ export function formatDate(value) {
   const [year, month, day] = value.split('-')
   return `${day}.${month}.${year}`
 }
+
+/** Часовой пояс стенда по умолчанию. Бэкенд считает просрочку в `APP_TIMEZONE`. */
+export const APP_TIME_ZONE = 'Europe/Moscow'
+
+const dateTimeFormat = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: APP_TIME_ZONE,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/** Метки времени API (RFC 3339) в `APP_TIMEZONE`, локаль ru-RU. */
+export function formatDateTime(value) {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+  return dateTimeFormat.format(date)
+}
+
+export function textLength(value) {
+  return Array.from(value ?? '').length
+}
