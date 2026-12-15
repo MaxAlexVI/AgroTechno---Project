@@ -63,6 +63,12 @@ func TestAssigneePlanExamples(t *testing.T) {
 			want:      models.TaskPendingApproval,
 		},
 		{
+			name:      "3 снять работающего",
+			existing:  []models.AssignmentState{active(1, 10, completed), active(2, 11, inProgress)},
+			requested: []int{10},
+			want:      models.TaskPendingApproval,
+		},
+		{
 			name:      "4 снять работающего",
 			existing:  []models.AssignmentState{active(1, 10, inProgress), active(2, 11, notStarted)},
 			requested: []int{11},
@@ -104,24 +110,29 @@ func TestAssigneePlanExamples(t *testing.T) {
 
 func TestIsOverdueBoundary(t *testing.T) {
 	loc := mustMoscow(t)
+	// Срок 2026-12-15 истекает в 00:00 следующего дня по Europe/Moscow (21:00 UTC).
 	end := time.Date(2026, 12, 15, 0, 0, 0, 0, time.UTC)
-	sameDay := time.Date(2026, 12, 15, 23, 59, 59, 0, loc)
-	nextMidnight := time.Date(2026, 12, 16, 0, 0, 0, 0, loc)
+	before := time.Date(2026, 12, 15, 20, 59, 59, 0, time.UTC)
+	atMidnight := time.Date(2026, 12, 15, 21, 0, 0, 0, time.UTC)
+	sameDay := TodayIn(before, loc)
+	nextDay := TodayIn(atMidnight, loc)
+	if !sameDay.Equal(time.Date(2026, 12, 15, 0, 0, 0, 0, loc)) || !nextDay.Equal(time.Date(2026, 12, 16, 0, 0, 0, 0, loc)) {
+		t.Fatalf("границы дня %s %s", sameDay, nextDay)
+	}
 
-	if IsOverdue(models.TaskPendingApproval, end, TodayIn(sameDay, loc)) {
-		t.Fatal("в день срока задача ещё не просрочена")
+	open := []string{models.TaskNotStarted, models.TaskInProgress, models.TaskPendingApproval}
+	for _, status := range open {
+		if IsOverdue(status, end, sameDay) {
+			t.Fatalf("%s просрочена в день срока", status)
+		}
+		if !IsOverdue(status, end, nextDay) {
+			t.Fatalf("%s не просрочена с 00:00 следующего дня", status)
+		}
 	}
-	if !IsOverdue(models.TaskPendingApproval, end, TodayIn(nextMidnight, loc)) {
-		t.Fatal("с 00:00 следующего дня ожидание подтверждения просрочено")
-	}
-	if !IsOverdue(models.TaskInProgress, end, TodayIn(nextMidnight, loc)) {
-		t.Fatal("работа после срока просрочена")
-	}
-	if IsOverdue(models.TaskDone, end, TodayIn(nextMidnight, loc)) {
-		t.Fatal("подтверждённая задача не просрочена")
-	}
-	if IsOverdue(models.TaskCancelled, end, TodayIn(nextMidnight, loc)) {
-		t.Fatal("отменённая задача не просрочена")
+	for _, status := range []string{models.TaskDone, models.TaskCancelled} {
+		if IsOverdue(status, end, sameDay) || IsOverdue(status, end, nextDay) {
+			t.Fatalf("%s не должна быть просроченной", status)
+		}
 	}
 }
 
@@ -156,6 +167,20 @@ func TestKindProgressAndActualTimes(t *testing.T) {
 	_, end = ActualTimes(models.TaskCancelled, rows)
 	if end != nil {
 		t.Fatal("cancelled actual end")
+	}
+	later := late.Add(time.Hour)
+	closed := []models.AssignmentRecord{
+		{IsActive: false, Status: models.AssignmentCompleted, StartedAt: &inactiveStart, CompletedAt: &later},
+		{IsActive: true, Status: models.AssignmentCompleted, StartedAt: &late, CompletedAt: &early},
+		{IsActive: true, Status: models.AssignmentCompleted, StartedAt: &early, CompletedAt: &late},
+	}
+	start, end = ActualTimes(models.TaskDone, closed)
+	if start == nil || !start.Equal(early) || end == nil || !end.Equal(late) {
+		t.Fatalf("min start / max end %v %v", start, end)
+	}
+	_, end = ActualTimes(models.TaskPendingApproval, closed)
+	if end == nil || !end.Equal(late) {
+		t.Fatalf("pending max end %v", end)
 	}
 	none := []models.AssignmentRecord{{IsActive: true, Status: models.AssignmentNotStarted}}
 	start, end = ActualTimes(models.TaskNotStarted, none)
