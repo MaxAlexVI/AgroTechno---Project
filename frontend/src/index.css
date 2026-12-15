@@ -9,6 +9,8 @@
   --color-card: #fffdf8;
   --color-line: #e3dccf;
   --color-muted: #5e6758;
+  /* Список задач: карточки до 1366px, таблица с md: (раздел 10 ТЗ). */
+  --breakpoint-md: 85.375rem;
 }
 
 html,
@@ -25,6 +27,7 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }

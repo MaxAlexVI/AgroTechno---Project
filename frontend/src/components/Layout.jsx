@@ -37,7 +37,7 @@ export function Layout() {
   return (
     <div className="min-h-dvh">
       <header className="border-b border-line bg-card">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center justify-between gap-3">
             <NavLink to="/tasks" className="text-lg font-semibold tracking-tight text-field-deep">
               AgroTechno
@@ -79,12 +79,12 @@ export function Layout() {
           </div>
         </div>
         {error && (
-          <p className="mx-auto w-full max-w-6xl px-4 pb-3 text-sm text-rose-800" role="alert">
+          <p className="mx-auto w-full max-w-7xl px-4 pb-3 text-sm text-rose-800" role="alert">
             {error}
           </p>
         )}
       </header>
-      <main className="mx-auto w-full max-w-6xl px-4 py-6">
+      <main className="mx-auto w-full max-w-7xl px-4 py-6">
         <Outlet />
       </main>
     </div>

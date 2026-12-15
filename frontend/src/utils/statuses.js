@@ -43,6 +43,16 @@ export const TASK_KINDS = {
   group: 'Групповая',
 }
 
+export const TASK_STATUS_ORDER = [
+  'not_started',
+  'in_progress',
+  'pending_approval',
+  'done',
+  'cancelled',
+]
+
+export const ASSIGNMENT_STATUS_ORDER = ['not_started', 'in_progress', 'completed']
+
 export const OVERDUE_LABEL = 'Просрочена'
 export const OVERDUE_BADGE = 'bg-rose-800 text-white'
 
