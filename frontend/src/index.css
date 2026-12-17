@@ -2,13 +2,13 @@
 
 @theme {
   --font-sans: "Segoe UI", "PT Sans", "Noto Sans", sans-serif;
-  --color-ink: #1c2416;
-  --color-field: #2f5d34;
-  --color-field-deep: #1e3d22;
-  --color-paper: #f4f1ea;
-  --color-card: #fffdf8;
-  --color-line: #e3dccf;
-  --color-muted: #5e6758;
+  --color-ink: #0f172a;
+  --color-field: #047857;
+  --color-field-deep: #065f46;
+  --color-paper: #eef2f0;
+  --color-card: #ffffff;
+  --color-line: #e2e8f0;
+  --color-muted: #64748b;
   /* Список задач: карточки до 1366px, таблица с md: (раздел 10 ТЗ). */
   --breakpoint-md: 85.375rem;
 }
@@ -21,9 +21,10 @@ body,
 
 body {
   margin: 0;
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: #eef2f0;
+  color: #0f172a;
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
@@ -31,4 +32,14 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+input[type="date"] {
+  min-width: 0;
 }

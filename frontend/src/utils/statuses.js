@@ -2,23 +2,28 @@
 export const TASK_STATUSES = {
   not_started: {
     label: 'Не начата',
-    badge: 'bg-stone-200 text-stone-800',
+    badge: 'border border-slate-500/15 bg-slate-500/10 text-slate-700',
+    dot: 'bg-slate-400',
   },
   in_progress: {
     label: 'В работе',
-    badge: 'bg-sky-100 text-sky-950',
+    badge: 'border border-sky-600/15 bg-sky-500/10 text-sky-900',
+    dot: 'bg-sky-500',
   },
   pending_approval: {
     label: 'Ожидает подтверждения',
-    badge: 'bg-amber-100 text-amber-950',
+    badge: 'border border-amber-600/20 bg-amber-500/10 text-amber-900',
+    dot: 'bg-amber-500',
   },
   done: {
     label: 'Подтверждена',
-    badge: 'bg-emerald-100 text-emerald-950',
+    badge: 'border border-emerald-700/15 bg-emerald-600/10 text-emerald-800',
+    dot: 'bg-emerald-600',
   },
   cancelled: {
     label: 'Отменена',
-    badge: 'bg-rose-100 text-rose-900',
+    badge: 'border border-rose-600/15 bg-rose-500/10 text-rose-800',
+    dot: 'bg-rose-500',
   },
 }
 
@@ -26,15 +31,18 @@ export const TASK_STATUSES = {
 export const ASSIGNMENT_STATUSES = {
   not_started: {
     label: 'Не начата',
-    badge: 'bg-stone-200 text-stone-800',
+    badge: 'border border-slate-500/15 bg-slate-500/10 text-slate-700',
+    dot: 'bg-slate-400',
   },
   in_progress: {
     label: 'В работе',
-    badge: 'bg-sky-100 text-sky-950',
+    badge: 'border border-sky-600/15 bg-sky-500/10 text-sky-900',
+    dot: 'bg-sky-500',
   },
   completed: {
     label: 'Завершена',
-    badge: 'bg-teal-100 text-teal-950',
+    badge: 'border border-teal-600/15 bg-teal-500/10 text-teal-900',
+    dot: 'bg-teal-600',
   },
 }
 
@@ -54,14 +62,16 @@ export const TASK_STATUS_ORDER = [
 export const ASSIGNMENT_STATUS_ORDER = ['not_started', 'in_progress', 'completed']
 
 export const OVERDUE_LABEL = 'Просрочена'
-export const OVERDUE_BADGE = 'bg-rose-800 text-white'
+export const OVERDUE_BADGE = 'border border-rose-600/20 bg-rose-500/10 text-rose-800'
+export const OVERDUE_DOT = 'bg-rose-600'
 
-const FALLBACK_BADGE = 'bg-stone-200 text-stone-800'
+const FALLBACK_BADGE = 'border border-slate-500/15 bg-slate-500/10 text-slate-700'
+const FALLBACK_DOT = 'bg-slate-400'
 
 export function taskStatus(code) {
-  return TASK_STATUSES[code] ?? { label: code ?? '', badge: FALLBACK_BADGE }
+  return TASK_STATUSES[code] ?? { label: code ?? '', badge: FALLBACK_BADGE, dot: FALLBACK_DOT }
 }
 
 export function assignmentStatus(code) {
-  return ASSIGNMENT_STATUSES[code] ?? { label: code ?? '', badge: FALLBACK_BADGE }
+  return ASSIGNMENT_STATUSES[code] ?? { label: code ?? '', badge: FALLBACK_BADGE, dot: FALLBACK_DOT }
 }

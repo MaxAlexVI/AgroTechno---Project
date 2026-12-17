@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, Check } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, api } from '../api/client'
+import { Avatar, btnPrimary, btnSecondary, fieldClass, panelClass } from '../components/ui'
 import { isIsoDate, textLength } from '../utils/dates'
-
-const controlClass =
-  'w-full min-w-0 rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none ring-field focus:ring-2 disabled:opacity-60'
 
 function errorText(err, fallback) {
   if (err instanceof ApiError && err.message) return err.message
@@ -214,8 +213,8 @@ export function TaskFormPage() {
   if (loading) {
     return (
       <section>
-        <h1 className="mb-5 text-2xl font-semibold tracking-tight">{isEdit ? 'Редактирование задачи' : 'Новая задача'}</h1>
-        <p className="rounded-2xl border border-line bg-card px-4 py-10 text-center text-muted" role="status">
+        <h1 className="mb-5 text-xl font-semibold tracking-tight">{isEdit ? 'Редактирование задачи' : 'Новая задача'}</h1>
+        <p className={`${panelClass} px-4 py-10 text-center text-sm text-slate-500`} role="status">
           Загрузка…
         </p>
       </section>
@@ -225,10 +224,10 @@ export function TaskFormPage() {
   if (notFound) {
     return (
       <section>
-        <h1 className="mb-5 text-2xl font-semibold tracking-tight">Редактирование задачи</h1>
-        <div className="rounded-2xl border border-dashed border-line bg-card px-4 py-10 text-center">
+        <h1 className="mb-5 text-xl font-semibold tracking-tight">Редактирование задачи</h1>
+        <div className={`${panelClass} border-dashed px-4 py-10 text-center`}>
           <p className="font-medium">Задача не найдена</p>
-          <Link to="/tasks" className="mt-4 inline-flex rounded-xl border border-line bg-white px-4 py-2 text-sm font-medium hover:bg-paper">
+          <Link to="/tasks" className={`${btnSecondary} mt-4`}>
             К списку задач
           </Link>
         </div>
@@ -245,52 +244,56 @@ export function TaskFormPage() {
   }
 
   const finalized = form.status === 'done' || form.status === 'cancelled'
-  const inputClass = (invalid) => `${controlClass} ${invalid ? 'border-rose-400 bg-rose-50' : ''}`
+  const inputClass = (invalid) => `${fieldClass} ${invalid ? 'border-rose-400 bg-rose-50' : ''}`
 
   return (
     <section className="min-w-0">
       <p className="mb-3">
-        <Link to={isEdit ? `/tasks/${id}` : '/tasks'} className="text-sm font-medium text-field-deep hover:underline">
-          ← {isEdit ? 'К карточке задачи' : 'К списку задач'}
+        <Link
+          to={isEdit ? `/tasks/${id}` : '/tasks'}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-emerald-800"
+        >
+          <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
+          {isEdit ? 'К карточке задачи' : 'К списку задач'}
         </Link>
       </p>
-      <h1 className="mb-5 text-2xl font-semibold tracking-tight">
+      <h1 className="mb-5 text-xl font-semibold tracking-tight text-slate-900">
         {isEdit ? 'Редактирование задачи' : 'Новая задача'}
       </h1>
 
       {finalized ? (
-        <div className="rounded-2xl border border-line bg-card px-4 py-8 text-center">
+        <div className={`${panelClass} px-4 py-8 text-center`}>
           <p className="font-medium">Подтверждённую или отменённую задачу нельзя редактировать</p>
-          <Link to={`/tasks/${id}`} className="mt-4 inline-flex rounded-xl border border-line bg-white px-4 py-2 text-sm font-medium hover:bg-paper">
+          <Link to={`/tasks/${id}`} className={`${btnSecondary} mt-4`}>
             Открыть карточку
           </Link>
         </div>
       ) : (
-        <form onSubmit={onSubmit} noValidate className="min-w-0 rounded-2xl border border-line bg-card p-4 sm:p-5">
+        <form onSubmit={onSubmit} noValidate className={`${panelClass} min-w-0 max-w-3xl p-4 sm:p-5`}>
           {conflict && (
-            <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-3 py-3 text-sm text-amber-950" role="alert">
+            <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-3 text-sm text-amber-950" role="alert">
               <p className="font-medium">Задачу уже изменили</p>
               <p className="mt-1">Сохранение с устаревшей версией отклонено. Загрузите актуальные данные и внесите правки ещё раз.</p>
               <button
                 type="button"
                 onClick={reloadTask}
                 disabled={reloading}
-                className="mt-3 rounded-xl bg-field px-4 py-2 text-sm font-semibold text-white hover:bg-field-deep disabled:opacity-60"
+                className={`${btnPrimary} mt-3`}
               >
                 {reloading ? 'Обновление…' : 'Обновить данные'}
               </button>
             </div>
           )}
           {formError && (
-            <p className="mb-4 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-900" role="alert">
+            <p className="mb-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-900" role="alert">
               {formError}
             </p>
           )}
 
           <label className="mb-4 block" htmlFor="task-title">
-            <span className="mb-1.5 flex items-baseline justify-between gap-3 text-sm font-medium">
+            <span className="mb-1.5 flex items-baseline justify-between gap-3 text-sm font-medium text-slate-700">
               Название
-              <span className="text-xs font-normal text-muted">{textLength(form.title.trim())}/150</span>
+              <span className="text-xs font-normal text-slate-500">{textLength(form.title.trim())}/150</span>
             </span>
             <input
               id="task-title"
@@ -305,9 +308,9 @@ export function TaskFormPage() {
           </label>
 
           <label className="mb-4 block" htmlFor="task-description">
-            <span className="mb-1.5 flex items-baseline justify-between gap-3 text-sm font-medium">
+            <span className="mb-1.5 flex items-baseline justify-between gap-3 text-sm font-medium text-slate-700">
               Описание
-              <span className="text-xs font-normal text-muted">{textLength(form.description.trim())}/2000</span>
+              <span className="text-xs font-normal text-slate-500">{textLength(form.description.trim())}/2000</span>
             </span>
             <textarea
               id="task-description"
@@ -362,7 +365,7 @@ export function TaskFormPage() {
               ))}
             </SelectField>
             <label className="block min-w-0" htmlFor="task-start">
-              <span className="mb-1.5 block text-sm font-medium">Плановое начало</span>
+              <span className="mb-1.5 block text-sm font-medium text-slate-700">Плановое начало</span>
               <input
                 id="task-start"
                 type="date"
@@ -378,7 +381,7 @@ export function TaskFormPage() {
               )}
             </label>
             <label className="block min-w-0" htmlFor="task-end">
-              <span className="mb-1.5 block text-sm font-medium">Плановое окончание</span>
+              <span className="mb-1.5 block text-sm font-medium text-slate-700">Плановое окончание</span>
               <input
                 id="task-end"
                 type="date"
@@ -396,35 +399,65 @@ export function TaskFormPage() {
           </div>
 
           <fieldset className="min-w-0" disabled={submitting || conflict}>
-            <legend className="mb-2 text-sm font-medium">Исполнители</legend>
+            <legend className="mb-2 text-sm font-medium text-slate-700">Исполнители</legend>
             <div
               className={[
-                'space-y-2 rounded-xl border p-3',
-                fieldErrors.assignee_ids ? 'border-rose-400 bg-rose-50' : 'border-line',
+                'grid grid-cols-1 gap-2 sm:grid-cols-2',
+                fieldErrors.assignee_ids ? 'rounded-lg ring-1 ring-rose-300' : '',
               ].join(' ')}
             >
-              {people.length === 0 && <p className="text-sm text-muted">Список работников пуст</p>}
-              {people.map((person) => (
-                <label key={person.id} className="flex min-w-0 items-start gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    className="mt-0.5 size-4 shrink-0 accent-field"
-                    checked={!person.removed && form.assigneeIds.includes(person.id)}
-                    disabled={person.removed}
-                    onChange={() => toggleAssignee(person.id)}
-                  />
-                  <span className="min-w-0">
-                    <span className={`block break-words ${person.removed ? 'text-muted' : ''}`}>
-                      {person.full_name}
-                    </span>
-                    {person.removed && (
-                      <span className="mt-0.5 block text-xs text-muted">
-                        Ранее снят с задачи (повторное назначение запрещено)
+              {people.length === 0 && <p className="text-sm text-slate-500 sm:col-span-2">Список работников пуст</p>}
+              {people.map((person) => {
+                const selected = !person.removed && form.assigneeIds.includes(person.id)
+                return (
+                  <label
+                    key={person.id}
+                    className={[
+                      'flex min-w-0 items-start gap-3 rounded-lg border px-3 py-2.5 text-sm transition-colors',
+                      person.removed
+                        ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400'
+                        : selected
+                          ? 'cursor-pointer border-emerald-700 bg-emerald-50'
+                          : 'cursor-pointer border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50',
+                    ].join(' ')}
+                  >
+                    <input
+                      type="checkbox"
+                      className="sr-only"
+                      checked={selected}
+                      disabled={person.removed}
+                      onChange={() => toggleAssignee(person.id)}
+                    />
+                    <Avatar
+                      name={person.full_name}
+                      className={person.removed ? 'bg-slate-200 text-slate-500' : ''}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className={`block break-words font-medium ${person.removed ? 'text-slate-500' : 'text-slate-900'}`}>
+                        {person.full_name}
                       </span>
-                    )}
-                  </span>
-                </label>
-              ))}
+                      {person.removed && (
+                        <span className="mt-0.5 block text-xs text-slate-500">
+                          Ранее снят с задачи (повторное назначение запрещено)
+                        </span>
+                      )}
+                    </span>
+                    <span
+                      className={[
+                        'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border',
+                        person.removed
+                          ? 'border-slate-200 bg-slate-100 text-transparent'
+                          : selected
+                            ? 'border-emerald-700 bg-emerald-700 text-white'
+                            : 'border-slate-300 bg-white text-transparent',
+                      ].join(' ')}
+                      aria-hidden="true"
+                    >
+                      <Check size={14} strokeWidth={2.25} />
+                    </span>
+                  </label>
+                )
+              })}
             </div>
             {fieldErrors.assignee_ids && <FieldError id="task-assignees-error">{fieldErrors.assignee_ids}</FieldError>}
           </fieldset>
@@ -432,17 +465,10 @@ export function TaskFormPage() {
           {fieldErrors.version && <FieldError id="task-version-error">{fieldErrors.version}</FieldError>}
 
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-            <button
-              type="submit"
-              disabled={submitting || conflict || reloading}
-              className="rounded-xl bg-field px-4 py-2.5 text-sm font-semibold text-white hover:bg-field-deep disabled:cursor-not-allowed disabled:opacity-60"
-            >
+            <button type="submit" disabled={submitting || conflict || reloading} className={btnPrimary}>
               {submitting ? 'Сохранение…' : isEdit ? 'Сохранить' : 'Создать задачу'}
             </button>
-            <Link
-              to={isEdit ? `/tasks/${id}` : '/tasks'}
-              className="inline-flex items-center justify-center rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium hover:bg-paper"
-            >
+            <Link to={isEdit ? `/tasks/${id}` : '/tasks'} className={btnSecondary}>
               Отмена
             </Link>
           </div>
@@ -455,14 +481,10 @@ export function TaskFormPage() {
 function LoadFailed({ title, message, onRetry }) {
   return (
     <section>
-      <h1 className="mb-5 text-2xl font-semibold tracking-tight">{title}</h1>
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-8 text-center" role="alert">
+      <h1 className="mb-5 text-xl font-semibold tracking-tight">{title}</h1>
+      <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-8 text-center" role="alert">
         <p className="text-sm text-rose-900">{message}</p>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-4 rounded-xl bg-field px-4 py-2 text-sm font-semibold text-white hover:bg-field-deep"
-        >
+        <button type="button" onClick={onRetry} className={btnPrimary}>
           Повторить
         </button>
       </div>
@@ -481,7 +503,7 @@ function FieldError({ id, children }) {
 function SelectField({ id, label, value, error, disabled, onChange, children }) {
   return (
     <label className="block min-w-0" htmlFor={id}>
-      <span className="mb-1.5 block text-sm font-medium">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-slate-700">{label}</span>
       <select
         id={id}
         value={value}
@@ -489,7 +511,7 @@ function SelectField({ id, label, value, error, disabled, onChange, children }) 
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`${controlClass} ${error ? 'border-rose-400 bg-rose-50' : ''}`}
+        className={`${fieldClass} ${error ? 'border-rose-400 bg-rose-50' : ''}`}
       >
         {children}
       </select>
